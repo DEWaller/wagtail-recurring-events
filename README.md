@@ -3,6 +3,8 @@
 A reusable Wagtail application for multilingual, multi-site events with recurring
 dates, categories, areas, map display, and optional OCR/geolocation admin tools.
 
+Please note: This package should not be used, as it is purely experimental.
+
 ## Installation
 
 Install the package and the optional features required by the host project:
