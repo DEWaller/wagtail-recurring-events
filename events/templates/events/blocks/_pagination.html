@@ -1,0 +1,11 @@
+{% if items.paginator.num_pages > 1 %}
+<nav class="events-pagination" aria-label="Events pagination">
+    {% if items.has_previous %}
+        <a href="?page={{ items.previous_page_number }}#map_container">Previous</a>
+    {% endif %}
+    <span>Page {{ items.number }} of {{ items.paginator.num_pages }}</span>
+    {% if items.has_next %}
+        <a href="?page={{ items.next_page_number }}#map_container">Next</a>
+    {% endif %}
+</nav>
+{% endif %}

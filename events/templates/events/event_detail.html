@@ -1,0 +1,57 @@
+{% load i18n static wagtailcore_tags wagtailimages_tags %}
+<!doctype html>
+<html lang="{{ request.LANGUAGE_CODE|default:'en' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ event.title }}</title>
+    <meta name="description" content="{{ event.description|striptags|truncatechars:150 }}">
+    <meta property="og:title" content="{{ event.title }}">
+    <meta property="og:description" content="{{ event.description|striptags|truncatechars:150 }}">
+    {% if event.image %}<meta property="og:image" content="{{ event.image.file.url }}">{% endif %}
+    <link rel="stylesheet" href="{% static 'events/css/events.css' %}">
+</head>
+<body>
+<main class="events event-detail">
+    <article>
+        <h1>{{ event.title }}</h1>
+        {% if event.image %}
+            {% image event.image width-800 title=event.image.title %}
+        {% endif %}
+        {% if event.description %}<div>{{ event.description|richtext }}</div>{% endif %}
+        {% if event.location %}
+            <p><strong>{% translate "Location" %}:</strong> {{ event.location }}</p>
+        {% endif %}
+        <p>
+            <strong>{% translate "Dates" %}:</strong>
+            {% for instance in event.date_instances.all %}
+                {{ instance.date|date:'j F Y' }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+                {% translate "No upcoming dates" %}
+            {% endfor %}
+        </p>
+        {% if event.map_lat and event.map_lng %}
+            <p><a href="https://www.google.com/maps/place/{{ event.map_lat }},{{ event.map_lng }}/@{{ event.map_lat }},{{ event.map_lng }},13z" target="_blank" rel="noopener">{% translate "View on Google Maps" %}</a></p>
+        {% endif %}
+        {% if event.url_link %}
+            <p><a href="{{ event.url_link }}" target="_blank" rel="noopener">{% translate "Event website" %}</a></p>
+        {% elif event.page_link %}
+            <p><a href="{% pageurl event.page_link %}">{{ event.page_link.title }}</a></p>
+        {% endif %}
+    </article>
+
+    {% if related_events %}
+        <aside>
+            <h2>{% translate "Related events" %}</h2>
+            <ul>
+                {% for related_event in related_events %}
+                    <li>
+                        <a href="{% url 'events:event_detail' related_event.locale.language_code related_event.slug %}">{{ related_event.title }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </aside>
+    {% endif %}
+</main>
+</body>
+</html>

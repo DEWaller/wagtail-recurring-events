@@ -1,0 +1,47 @@
+{% load static wagtailcore_tags %}
+<div class="single-column-block">
+    <div id="pagination-anchor"></div>
+    {% if upcoming_events %}
+        {% include 'events/blocks/_pagination.html' with items=upcoming_events %}
+        <div class="event-list event-list-rows">
+            {% for event in upcoming_events %}
+                {% include 'events/blocks/_event.html' with event=event %}
+            {% empty %}
+                <p>{{ labels.no_events_match_your_filters }}</p>
+            {% endfor %}
+        </div>
+        {% include 'events/blocks/_pagination.html' with items=upcoming_events %}
+    {% endif %}
+
+    {% if past_events %}
+        <div class="past-events">
+            <div class="accordion" id="accordion-{{ id }}">
+                <div class="accordion-item">
+                    <input type="checkbox" id="accordion-item-{{ id }}-past-events" />
+                    <label class="accordion-label" for="accordion-item-{{ id }}-past-events">
+                        {{ labels.past_events }}
+                        <span class="chevron"></span>
+                    </label>
+                    <div class="accordion-content">
+                        <div class="event-list event-list-rows">
+                            {% for event in past_events %}
+                                {% include 'events/blocks/_event.html' with event=event %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% comment %}
+            <div class="past-events">
+                <label for="past-events-list">{{ labels.past_events }}</label>
+                <div id="past-events-list">
+                    {% for event in past_events %}
+                        {% include 'blocks/_past_event.html' with event=event %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endcomment %}
+    {% endif %}
+</div>

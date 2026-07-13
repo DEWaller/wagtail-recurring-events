@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wagtail-recurring-events"
+version = "0.1.0"
+description = "A reusable, multilingual events application for Wagtail."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "Django>=5.2,<6.0",
+    "Wagtail>=7.3,<8.0",
+    "django-modelcluster>=6.4,<7.0",
+    "python-dateutil>=2.9,<3.0",
+    "wagtail-localize>=1.11,<2.0",
+]
+
+[project.optional-dependencies]
+geo = ["wagtailgeowidget>=8.2,<9.0"]
+ocr = ["Pillow>=11,<13", "pytesseract>=0.3.13,<0.4"]
+test = ["pytest>=8,<10", "pytest-django>=4.9,<5"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["events*"]
+
+[tool.setuptools.package-data]
+events = [
+    "templates/**/*.html",
+    "static/**/*",
+    "locale/**/*",
+]

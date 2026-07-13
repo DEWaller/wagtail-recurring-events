@@ -1,0 +1,133 @@
+<script>
+    // Init map centered on some default location and zoom level
+    const defaultLat = {{ events_default_location.lat }};
+    const defaultLng = {{ events_default_location.lng }};
+    const defaultZoom = {{ events_default_zoom }};
+
+    const map = L.map('events-map', {
+        center: [defaultLat, defaultLng],
+        zoom: defaultZoom,
+        zoomControl: true,
+        scrollWheelZoom: false,
+        dragging: true,
+        doubleClickZoom: false,
+        boxZoom: true,
+        keyboard: true,
+    });
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const events = {{ map_events_json|safe }};
+    const markers = [];
+
+    events.forEach((event, index) => {
+        const marker = L.marker([event.lat, event.lng]).addTo(map);
+        const popupContent = `
+            <div class="event-popup">
+                <h1><button type="button" class="event-popup-title js-open-event-modal" data-event-index="${index}"></button></h1>
+                <p><a href="https://www.google.com/maps/place/${event.lat},${event.lng}/@${event.lat},${event.lng},13z" target="_blank" rel="noopener">{{ labels.view_on_google_maps }}</a></p>
+                ${event.dates ? `<p>${event.dates}</p>` : ''}
+                ${event.location ? `<p>${event.location}</p>` : ''}
+            </div>
+        `;
+        marker.bindPopup(popupContent);
+        marker.on('popupopen', popupEvent => {
+            const titleButton = popupEvent.popup.getElement().querySelector('.event-popup-title');
+            titleButton.textContent = event.title;
+        });
+        markers.push(marker);
+    });
+
+    if (markers.length > 0) {
+        const group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds(), { padding: [30, 30] });
+    }
+
+    if (markers.length === 1) {
+        map.setView(markers[0].getLatLng(), 10);
+    } else if (markers.length > 1) {
+        const group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds(), { padding: [30, 30] });
+    }
+</script>
+<script>
+    const resetFilters = document.getElementById('resetFilters');
+    if (resetFilters) {
+        resetFilters.addEventListener('click', function() {
+        document.getElementById('start_date').value = '';
+        document.getElementById('end_date').value = '';
+        document.querySelectorAll('#areas input[type=checkbox]').forEach(cb => cb.checked = false);
+        this.closest('form').submit();
+        });
+    }
+
+    const eventModal = document.getElementById('event-map-modal');
+    const modalTitle = document.getElementById('event-map-modal-title');
+    const modalMeta = document.getElementById('event-map-modal-meta');
+    const modalDescription = document.getElementById('event-map-modal-description');
+    const modalMapLink = document.getElementById('event-map-modal-map-link');
+    const modalExternalLink = document.getElementById('event-map-modal-external-link');
+    const modalCloseButton = eventModal.querySelector('[data-event-modal-close]');
+
+    function openEventModal(event) {
+        modalTitle.textContent = event.title;
+        modalMeta.innerHTML = '';
+
+        [
+            event.dates,
+            event.location,
+            event.areas,
+        ].filter(Boolean).forEach(value => {
+            const paragraph = document.createElement('p');
+            paragraph.textContent = value;
+            modalMeta.appendChild(paragraph);
+        });
+
+        modalDescription.innerHTML = event.description || '';
+        modalMapLink.href = `https://www.google.com/maps/place/${event.lat},${event.lng}/@${event.lat},${event.lng},13z`;
+
+        if (event.external_url) {
+            modalExternalLink.href = event.external_url;
+            modalExternalLink.hidden = false;
+        } else {
+            modalExternalLink.hidden = true;
+            modalExternalLink.removeAttribute('href');
+        }
+
+        eventModal.hidden = false;
+        document.body.classList.add('event-map-modal-open');
+        modalCloseButton.focus();
+    }
+
+    function closeEventModal() {
+        eventModal.hidden = true;
+        document.body.classList.remove('event-map-modal-open');
+    }
+
+    document.addEventListener('click', event => {
+        const trigger = event.target.closest('.js-open-event-modal');
+        if (!trigger) {
+            return;
+        }
+
+        const selectedEvent = events[Number(trigger.dataset.eventIndex)];
+        if (selectedEvent) {
+            openEventModal(selectedEvent);
+        }
+    });
+
+    eventModal.addEventListener('click', event => {
+        if (event.target === eventModal || event.target.closest('[data-event-modal-close]')) {
+            closeEventModal();
+        }
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !eventModal.hidden) {
+            closeEventModal();
+        }
+    });
+</script>

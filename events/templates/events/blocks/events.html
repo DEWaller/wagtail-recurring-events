@@ -1,0 +1,28 @@
+{% load static wagtailcore_tags wagtailimages_tags %}
+<link rel="stylesheet" href="{% static 'events/css/events.css' %}">
+{% if events_include_leaflet_assets %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+{% endif %}
+
+<div class="container events">
+    <div class="map-container" id="map_container">
+        <div id="events-map" style="width:100%; height:400px;"></div>
+        {% include 'events/blocks/_form.html' %}
+    </div>
+    <div class="event-map-modal" id="event-map-modal" role="dialog" aria-modal="true" aria-labelledby="event-map-modal-title" hidden>
+        <div class="event-map-modal__panel" role="document">
+            <button class="event-map-modal__close" type="button" aria-label="{% if request.LANGUAGE_CODE == 'cy' %}Cau{% else %}Close{% endif %}" data-event-modal-close>&times;</button>
+            <h2 id="event-map-modal-title"></h2>
+            <div class="event-map-modal__meta" id="event-map-modal-meta"></div>
+            <div class="event-map-modal__description" id="event-map-modal-description"></div>
+            <div class="event-map-modal__links">
+                <a id="event-map-modal-map-link" href="" target="_blank" rel="noopener">{{ labels.view_on_google_maps }}</a>
+                <a id="event-map-modal-external-link" href="" target="_blank" rel="noopener" hidden>{% if request.LANGUAGE_CODE == 'cy' %}Dolen allanol{% else %}External link{% endif %}</a>
+            </div>
+        </div>
+    </div>
+    {% include 'events/blocks/_events_list.html' %}
+</div>
+
+{% include 'events/blocks/_scripts.html' %}
