@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-geo = ["wagtailgeowidget>=8.2,<9.0"]
+geo = ["wagtailgeowidget>=8.2,<10.0"]
 ocr = ["Pillow>=11,<13", "pytesseract>=0.3.13,<0.4"]
 test = ["pytest>=8,<10", "pytest-django>=4.9,<5"]
 
